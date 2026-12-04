@@ -170,7 +170,7 @@
     { href: 'checkin.html', ic: ICON.clock, label: 'ลงเวลา', role: 'employee' },
     { href: 'news.html', ic: ICON.news, label: 'ข่าวสาร', role: 'employee' },
     { href: 'my.html', ic: ICON.cal, label: 'ปฏิทิน', role: 'employee' },
-    { href: 'leave.html', ic: ICON.note, label: 'ขอลา/OT', role: 'employee' },
+    { href: 'leave.html', ic: ICON.note, label: 'ขอลา/OT', role: 'employee', hideFor: ['owner'] },   // เจ้าของกิจการไม่ต้องขอลา/OT
     { href: 'payslip.html', ic: ICON.money, label: 'สลิป', role: 'employee' },
     { href: 'approve.html', ic: ICON.check, label: 'อนุมัติ', role: 'manager' },
     { href: 'schedule.html', ic: ICON.grid, label: 'ตารางกะ', role: 'manager' },
@@ -191,7 +191,7 @@
     document.body.insertBefore(top, document.body.firstChild);
     if (DEMO) document.body.insertBefore(window.HRIS_DEMO.bar(), document.body.firstChild);
     var nav = h('<nav class="nav"></nav>');
-    PAGES.filter(function (p) { return can(p.role) && p.href !== 'settings.html'; }).forEach(function (p) {   // ตั้งค่า อยู่ที่ไอคอนเฟืองด้านบน
+    PAGES.filter(function (p) { return can(p.role) && p.href !== 'settings.html' && (p.hideFor || []).indexOf(u.role || 'employee') < 0; }).forEach(function (p) {   // ตั้งค่า อยู่ที่ไอคอนเฟืองด้านบน
       nav.appendChild(h('<a href="' + link(p.href) + '" class="' + (p.href === page + '.html' ? 'on' : '') + '"><span class="ic">' + p.ic + '</span>' + p.label + '</a>'));
     });
     document.body.appendChild(nav);
