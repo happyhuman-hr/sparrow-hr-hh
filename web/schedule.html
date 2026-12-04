@@ -137,8 +137,8 @@ App.boot({ page: 'schedule', role: 'manager', ready: function (me) {
         var sw = d.swaps.filter(function (s) { return s.holidayDate === h.date; });
         return '<tr><td>' + App.dateTH(h.date, { dow: true }) + '</td><td><b>' + App.esc(h.name) + '</b>' + (h.note ? '<div class="sub">' + App.esc(h.note) + '</div>' : '') + '</td>' +
           '<td><span class="badge ' + (h.mode === 'dayoff' ? 'b-holiday' : 'b-late') + '">' + MODE[h.mode || 'dayoff'] + '</span></td>' +
-          '<td>' + (h.mode === 'substitute' ? App.dateTH(h.substituteDate, { dow: true }) : '-') + '</td>' +
-          '<td>' + (sw.length ? sw.map(function (s) { return '<div>' + App.esc(s.name) + ': ' + MODE[s.mode] + (s.substituteDate ? ' → ' + App.dateTH(s.substituteDate) : '') + '</div>'; }).join('') : '<span class="sub">-</span>') + '</td>' +
+          '<td>' + (h.mode === 'substitute' ? (h.substituteDate ? App.dateTH(h.substituteDate, { dow: true }) : '<span class="badge b-pending">ยังไม่กำหนด</span>') : '-') + '</td>' +
+          '<td>' + (sw.length ? sw.map(function (s) { return '<div>' + App.esc(s.name) + ': ' + MODE[s.mode] + (s.mode === 'substitute' ? ' → ' + (s.substituteDate ? App.dateTH(s.substituteDate) : 'วันชดเชยยังไม่กำหนด') : '') + '</div>'; }).join('') : '<span class="sub">-</span>') + '</td>' +
           (d.canEdit ? '<td><button class="sm" data-i="' + i + '">แก้ไข</button></td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>' +
       (d.canEdit ? '<div class="row" style="margin-top:12px"><div class="spacer"></div><button class="accent" id="addh">+ เพิ่มวันหยุด</button></div>' : '');
@@ -159,13 +159,13 @@ App.boot({ page: 'schedule', role: 'manager', ready: function (me) {
     var m = App.modal(isNew ? 'เพิ่มวันหยุดตามประเพณี' : h.name,
       '<div class="card"><div class="grid g2"><div class="field"><label>วันที่</label><input type="date" id="hd" value="' + h.date + '"></div><div class="field"><label>ชื่อวันหยุด</label><input id="hn" value="' + App.esc(h.name) + '"></div></div>' +
       '<div class="field"><label>สถานะสำหรับพนักงานทุกคน</label>' + modeSeg('hm', h.mode || 'dayoff') + '</div>' +
-      '<div class="field" id="subw"><label>วันหยุดชดเชย</label><input type="date" id="hs" value="' + (h.substituteDate || '') + '"></div>' +
+      '<div class="field" id="subw"><label>วันหยุดชดเชย</label><input type="date" id="hs" value="' + (h.substituteDate || '') + '"><div class="sub" style="margin-top:4px">เว้นว่างไว้ก่อนได้ แล้วกลับมาใส่เมื่อจัดกะเสร็จ</div></div>' +
       '<div class="field"><label>หมายเหตุ</label><input id="hnote" value="' + App.esc(h.note || '') + '"></div>' +
       '<div class="row">' + (isNew ? '' : '<button class="bad sm" id="del">ลบวันหยุดนี้</button>') + '<div class="spacer"></div><button class="accent" id="hsave">บันทึก</button></div></div>' +
       (isNew ? '' : '<div class="card"><h3>กำหนดรายคน (แตกต่างจากสถานะของทุกคน)</h3>' +
-        (sw.length ? sw.map(function (s) { return '<div class="item"><div class="grow"><b>' + App.esc(s.name) + '</b><div class="sub">' + MODE[s.mode] + (s.substituteDate ? ' → หยุดชดเชย ' + App.dateTH(s.substituteDate, { dow: true }) : '') + '</div></div><button class="sm bad" data-del="' + s.empId + '">ลบ</button></div>'; }).join('') : '<p class="sub">ยังไม่มี</p>') +
+        (sw.length ? sw.map(function (s) { return '<div class="item"><div class="grow"><b>' + App.esc(s.name) + '</b><div class="sub">' + MODE[s.mode] + (s.mode === 'substitute' ? ' → ' + (s.substituteDate ? 'หยุดชดเชย ' + App.dateTH(s.substituteDate, { dow: true }) : 'วันชดเชยยังไม่กำหนด') : '') + '</div></div><button class="sm bad" data-del="' + s.empId + '">ลบ</button></div>'; }).join('') : '<p class="sub">ยังไม่มี</p>') +
         '<div class="hr"></div><div class="field"><label>พนักงาน</label><select id="se">' + d.employees.map(function (e) { return '<option value="' + e.id + '">' + App.esc(e.name) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field">' + modeSeg('sm', 'substitute') + '</div><div class="field" id="ssw"><label>วันหยุดชดเชย</label><input type="date" id="ss"></div>' +
+        '<div class="field">' + modeSeg('sm', 'substitute') + '</div><div class="field" id="ssw"><label>วันหยุดชดเชย</label><input type="date" id="ss"><div class="sub" style="margin-top:4px">เว้นว่างไว้ก่อนได้</div></div>' +
         '<div class="row"><div class="spacer"></div><button id="ssave">เพิ่มการกำหนดรายคน</button></div></div>'));
     function toggle() {
       var hm = App.$('input[name=hm]:checked', m.el).value; App.$('#subw', m.el).style.display = hm === 'substitute' ? '' : 'none';

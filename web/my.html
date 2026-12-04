@@ -122,7 +122,7 @@ App.boot({ page: 'my', ready: function (me) {
     var rows = [
       ['สถานะ', App.statusBadge(r.status) || '-'],
       ['กะ', i.shift ? i.shift.start + ' – ' + i.shift.end + (i.shift.breakStart ? ' (พัก ' + i.shift.breakStart + '–' + i.shift.breakEnd + ')' : '') : (i.kind === 'weekly_off' ? 'วันหยุดประจำสัปดาห์' : '-')],
-      i.holiday ? ['วันหยุดตามประเพณี', App.esc(i.holiday.name) + (i.holiday.mode === 'substitute' ? ' — ทำงาน (หยุดชดเชย ' + App.dateTH(i.holiday.substituteDate) + ')' : i.holiday.mode === 'paid' ? ' — ทำงานรับค่าวันหยุด' : '')] : null,
+      i.holiday ? ['วันหยุดตามประเพณี', App.esc(i.holiday.name) + (i.holiday.mode === 'substitute' ? ' — ทำงาน (หยุดชดเชย ' + (i.holiday.substituteDate ? App.dateTH(i.holiday.substituteDate) : 'วันชดเชยรอกำหนด') + ')' : i.holiday.mode === 'paid' ? ' — ทำงานรับค่าวันหยุด' : '')] : null,
       i.leave ? ['ลา', App.esc(LEAVE_NAME[i.leave.type] || i.leave.type) + (i.halfLeave ? ' ครึ่ง' + (i.halfLeave === 'am' ? 'เช้า' : 'บ่าย') : '')] : null,
       ['เข้างาน', App.t5(a && a.inTime) + (r.lateMin ? ' · สาย ' + App.fmtMin(r.lateMin) : '') + (a && a.inDist !== '' && a && a.inDist !== undefined ? ' <span class="sub">(' + a.inDist + ' ม.)</span>' : '')],
       ['ออกงาน', App.t5(a && a.outTime) + (r.earlyMin ? ' · กลับก่อน ' + App.fmtMin(r.earlyMin) : '')],
